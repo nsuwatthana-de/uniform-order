@@ -197,6 +197,8 @@ img.chart{display:block;width:100%;max-width:100%;height:auto;border-radius:12px
     <img class="chart" src="uniform-assets/design-shorts.jpg" alt="แบบกางเกง" loading="lazy">
       <h3>ตารางไซส์เสื้อผู้ใหญ่ (ใส่ได้ทั้งชายและหญิง)</h3>
       <img class="chart" src="uniform-assets/size-shirt.jpg" alt="ตารางไซส์เสื้อผู้ใหญ่" loading="lazy">
+      <h3>ตารางไซส์เสื้อเด็ก</h3>
+      <img class="chart" src="uniform-assets/size-shirt-kids.jpg" alt="ตารางไซส์เสื้อเด็ก" loading="lazy">
       <h3>ตารางไซส์กางเกงฟุตบอล</h3>
       <img class="chart" src="uniform-assets/size-shorts.jpg" alt="ตารางไซส์กางเกงฟุตบอล" loading="lazy">
       <p class="note">ขนาดอาจคลาดเคลื่อนได้ ±0.5–1 นิ้ว จากเนื้อผ้าและการตัดเย็บ (กางเกงเป็นรอบเอว)</p>
@@ -214,7 +216,7 @@ img.chart{display:block;width:100%;max-width:100%;height:auto;border-radius:12px
       <label for="bulkText" style="margin-top:8px">ทีละบรรทัด: ชื่อ, ไซส์เสื้อ, ไซส์กางเกง, ชื่อหลังเสื้อ, เบอร์</label>
       <textarea id="bulkText" placeholder="โบโซ่, 2XL, XL, BOZO, 23&#10;อุ้ย, L, L, LUMDUAN, 32"></textarea>
       <div class="btns"><button class="btn primary" id="bulkApply">เพิ่มรายการ</button></div>
-      <p class="note">ไซส์เสื้อ: SSS, SS, S, M, L, XL, 2XL, 3XL, 4XL, 5XL · ไซส์กางเกง: SS, S, M, L, XL · ไซส์เด็ก: เด็ก 1 ถึง เด็ก 5 (ไม่ตรงกับตารางจะถูกเว้นว่าง) รายการที่นำเข้าจะยังไม่ได้จ่ายเงิน</p>
+      <p class="note">ไซส์เสื้อ: SSS, SS, S, M, L, XL, 2XL, 3XL, 4XL, 5XL, เด็ก 1, เด็ก 2, เด็ก 3 · ไซส์กางเกง: SS, S, M, L, XL (ไม่ตรงกับตารางจะถูกเว้นว่าง) รายการที่นำเข้าจะยังไม่ได้จ่ายเงิน</p>
     </details>
   </section>
 
@@ -264,8 +266,8 @@ img.chart{display:block;width:100%;max-width:100%;height:auto;border-radius:12px
 // ไซส์ตามตาราง DS Garment: เสื้อผู้ใหญ่ SSS–5XL, กางเกงฟุตบอล SS–XL
 const SHIRT_SIZES = ["SSS","SS","S","M","L","XL","2XL","3XL","4XL","5XL"];
 const PANTS_SIZES = ["SS","S","M","L","XL"];
-// ไซส์เด็ก (เลือกได้ทั้งเสื้อและกางเกง) แก้รายการนี้ให้ตรงกับตารางไซส์เด็กของร้าน
-const KID_SIZES = ["เด็ก 1","เด็ก 2","เด็ก 3","เด็ก 4","เด็ก 5"];
+// เสื้อเด็กตามตาราง DS Garment มีไซส์ 1–3 (ร้านไม่มีตารางกางเกงเด็ก)
+const KID_SIZES = ["เด็ก 1","เด็ก 2","เด็ก 3"];
 const ALL_SIZES = [...KID_SIZES,"SSS","SS","S","M","L","XL","2XL","3XL","4XL","5XL"];
 const STATUS_LABEL = { full:"จ่ายครบแล้ว", wait:"ยอดครบ รอสลิป", partial:"จ่ายไม่ครบ", none:"ยังไม่จ่าย" };
 const KEY = "uniform-order-v2";
@@ -567,7 +569,7 @@ function renderRows(){
       </div>
       <div class="sel">
         <div><label for="s-${i}">ไซส์เสื้อ</label><select id="s-${i}" data-f="shirt">${sizeOptions(st.shirt, [...SHIRT_SIZES, ...KID_SIZES])}</select></div>
-        <div><label for="p-${i}">ไซส์กางเกง</label><select id="p-${i}" data-f="pants">${sizeOptions(st.pants, [...PANTS_SIZES, ...KID_SIZES])}</select></div>
+        <div><label for="p-${i}">ไซส์กางเกง</label><select id="p-${i}" data-f="pants">${sizeOptions(st.pants, PANTS_SIZES)}</select></div>
       </div>
       <div class="pay">
         <div class="amt">
@@ -835,7 +837,7 @@ function normSize(v, list){
   // รับ "เด็ก 1", "เด็ก1" และ "1 เด็ก"
   const kid = u.match(/^(?:เด็ก(\d+)|(\d+)เด็ก)$/);
   const size = kid ? "เด็ก " + (kid[1] || kid[2]) : "";
-  return KID_SIZES.includes(size) ? size : "";
+  return list.includes(size) ? size : "";
 }
 
 $("bulkApply").addEventListener("click", () => {
@@ -844,7 +846,7 @@ $("bulkApply").addEventListener("click", () => {
   for (const line of lines){
     const [name = "", shirt = "", pants = "", back = "", num = ""] = line.split(/[,\t]/).map(p => p.trim());
     if (!name) continue;
-    added.push({ name, shirt: normSize(shirt, SHIRT_SIZES), pants: normSize(pants, PANTS_SIZES), back, num, amount:"", slip:"", sid: uid() });
+    added.push({ name, shirt: normSize(shirt, [...SHIRT_SIZES, ...KID_SIZES]), pants: normSize(pants, PANTS_SIZES), back, num, amount:"", slip:"", sid: uid() });
   }
   if (!added.length){
     $("status").textContent = "ไม่พบรายการที่จะเพิ่ม ลองใส่แบบ: ชื่อ, ไซส์เสื้อ, ไซส์กางเกง";
@@ -1129,8 +1131,10 @@ function kitHTML(open){
     <summary>แบบชุดและตารางไซส์</summary>
     <img class="chart" src="uniform-assets/design-shirt.jpg" alt="แบบเสื้อ" loading="lazy">
     <img class="chart" src="uniform-assets/design-shorts.jpg" alt="แบบกางเกง" loading="lazy">
-    <h3>ตารางไซส์เสื้อ (ใส่ได้ทั้งชายและหญิง)</h3>
+    <h3>ตารางไซส์เสื้อผู้ใหญ่ (ใส่ได้ทั้งชายและหญิง)</h3>
     <img class="chart" src="uniform-assets/size-shirt.jpg" alt="ตารางไซส์เสื้อ" loading="lazy">
+    <h3>ตารางไซส์เสื้อเด็ก</h3>
+    <img class="chart" src="uniform-assets/size-shirt-kids.jpg" alt="ตารางไซส์เสื้อเด็ก" loading="lazy">
     <h3>ตารางไซส์กางเกง</h3>
     <img class="chart" src="uniform-assets/size-shorts.jpg" alt="ตารางไซส์กางเกง" loading="lazy">
     <p class="note">ขนาดอาจคลาดเคลื่อน ±0.5–1 นิ้ว (กางเกงวัดรอบเอว)</p>
@@ -1162,7 +1166,7 @@ function renderMember(){
       <div><label>เบอร์หลังเสื้อ</label><input data-mf="num" value="${esc(s.num)}"></div>
       <div><label>เบอร์โทรติดต่อ</label><input data-mf="phone" value="${esc(s.phone || "")}" placeholder="08x-xxx-xxxx"></div>
       <div><label>ไซส์เสื้อ</label><select data-mf="shirt">${sizeOptions(s.shirt, [...SHIRT_SIZES, ...KID_SIZES])}</select></div>
-      <div><label>ไซส์กางเกง</label><select data-mf="pants">${sizeOptions(s.pants, [...PANTS_SIZES, ...KID_SIZES])}</select></div>
+      <div><label>ไซส์กางเกง</label><select data-mf="pants">${sizeOptions(s.pants, PANTS_SIZES)}</select></div>
     </div>
     ${kitHTML(true)}
     <div class="card" style="margin-top:14px">
