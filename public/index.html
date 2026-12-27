@@ -214,7 +214,7 @@ img.chart{display:block;width:100%;max-width:100%;height:auto;border-radius:12px
       <label for="bulkText" style="margin-top:8px">ทีละบรรทัด: ชื่อ, ไซส์เสื้อ, ไซส์กางเกง, ชื่อหลังเสื้อ, เบอร์</label>
       <textarea id="bulkText" placeholder="โบโซ่, 2XL, XL, BOZO, 23&#10;อุ้ย, L, L, LUMDUAN, 32"></textarea>
       <div class="btns"><button class="btn primary" id="bulkApply">เพิ่มรายการ</button></div>
-      <p class="note">ไซส์เสื้อ: SSS, SS, S, M, L, XL, 2XL, 3XL, 4XL, 5XL · ไซส์กางเกง: SS, S, M, L, XL (ไม่ตรงกับตารางจะถูกเว้นว่าง) รายการที่นำเข้าจะยังไม่ได้จ่ายเงิน</p>
+      <p class="note">ไซส์เสื้อ: SSS, SS, S, M, L, XL, 2XL, 3XL, 4XL, 5XL · ไซส์กางเกง: SS, S, M, L, XL · ไซส์เด็ก: เด็ก 1 ถึง เด็ก 5 (ไม่ตรงกับตารางจะถูกเว้นว่าง) รายการที่นำเข้าจะยังไม่ได้จ่ายเงิน</p>
     </details>
   </section>
 
@@ -264,7 +264,9 @@ img.chart{display:block;width:100%;max-width:100%;height:auto;border-radius:12px
 // ไซส์ตามตาราง DS Garment: เสื้อผู้ใหญ่ SSS–5XL, กางเกงฟุตบอล SS–XL
 const SHIRT_SIZES = ["SSS","SS","S","M","L","XL","2XL","3XL","4XL","5XL"];
 const PANTS_SIZES = ["SS","S","M","L","XL"];
-const ALL_SIZES = ["SSS","SS","S","M","L","XL","2XL","3XL","4XL","5XL"];
+// ไซส์เด็ก (เลือกได้ทั้งเสื้อและกางเกง) แก้รายการนี้ให้ตรงกับตารางไซส์เด็กของร้าน
+const KID_SIZES = ["เด็ก 1","เด็ก 2","เด็ก 3","เด็ก 4","เด็ก 5"];
+const ALL_SIZES = [...KID_SIZES,"SSS","SS","S","M","L","XL","2XL","3XL","4XL","5XL"];
 const STATUS_LABEL = { full:"จ่ายครบแล้ว", wait:"ยอดครบ รอสลิป", partial:"จ่ายไม่ครบ", none:"ยังไม่จ่าย" };
 const KEY = "uniform-order-v2";
 const OLD_KEY = "uniform-order-v1";
@@ -563,8 +565,8 @@ function renderRows(){
         <input id="m-${i}" data-f="num" inputmode="numeric" value="${esc(st.num)}" placeholder="เช่น 7" autocomplete="off">
       </div>
       <div class="sel">
-        <div><label for="s-${i}">ไซส์เสื้อ</label><select id="s-${i}" data-f="shirt">${sizeOptions(st.shirt, SHIRT_SIZES)}</select></div>
-        <div><label for="p-${i}">ไซส์กางเกง</label><select id="p-${i}" data-f="pants">${sizeOptions(st.pants, PANTS_SIZES)}</select></div>
+        <div><label for="s-${i}">ไซส์เสื้อ</label><select id="s-${i}" data-f="shirt">${sizeOptions(st.shirt, [...SHIRT_SIZES, ...KID_SIZES])}</select></div>
+        <div><label for="p-${i}">ไซส์กางเกง</label><select id="p-${i}" data-f="pants">${sizeOptions(st.pants, [...PANTS_SIZES, ...KID_SIZES])}</select></div>
       </div>
       <div class="pay">
         <div class="amt">
@@ -828,7 +830,11 @@ $("rows").addEventListener("change", async e => {
 
 function normSize(v, list){
   const u = String(v ?? "").toUpperCase().replace(/\s+/g, "");
-  return list.includes(u) ? u : "";
+  if (list.includes(u)) return u;
+  // รับ "เด็ก 1", "เด็ก1" และ "1 เด็ก"
+  const kid = u.match(/^(?:เด็ก(\d+)|(\d+)เด็ก)$/);
+  const size = kid ? "เด็ก " + (kid[1] || kid[2]) : "";
+  return KID_SIZES.includes(size) ? size : "";
 }
 
 $("bulkApply").addEventListener("click", () => {
@@ -1154,8 +1160,8 @@ function renderMember(){
       <div><label>ชื่อหลังเสื้อ</label><input data-mf="back" value="${esc(s.back)}"></div>
       <div><label>เบอร์หลังเสื้อ</label><input data-mf="num" value="${esc(s.num)}"></div>
       <div><label>เบอร์โทรติดต่อ</label><input data-mf="phone" value="${esc(s.phone || "")}" placeholder="08x-xxx-xxxx"></div>
-      <div><label>ไซส์เสื้อ</label><select data-mf="shirt">${sizeOptions(s.shirt, SHIRT_SIZES)}</select></div>
-      <div><label>ไซส์กางเกง</label><select data-mf="pants">${sizeOptions(s.pants, PANTS_SIZES)}</select></div>
+      <div><label>ไซส์เสื้อ</label><select data-mf="shirt">${sizeOptions(s.shirt, [...SHIRT_SIZES, ...KID_SIZES])}</select></div>
+      <div><label>ไซส์กางเกง</label><select data-mf="pants">${sizeOptions(s.pants, [...PANTS_SIZES, ...KID_SIZES])}</select></div>
     </div>
     ${kitHTML(true)}
     <div class="card" style="margin-top:14px">
