@@ -448,7 +448,8 @@ function filled(){ return cur().students.filter(isFilled); }
 const NONE = "ไม่สั่ง";
 function hasShirt(s){ return !!s.shirt && s.shirt !== NONE; }
 function hasPants(s){ return !!s.pants && s.pants !== NONE; }
-function isComplete(s){ return s.name.trim() !== "" && s.shirt && s.pants && (hasShirt(s) || hasPants(s)); }
+// เลือกไซส์อย่างน้อยหนึ่งชิ้นก็พอ ชิ้นที่เว้นว่างไว้ถือว่าไม่สั่ง
+function isComplete(s){ return s.name.trim() !== "" && (hasShirt(s) || hasPants(s)); }
 // ราคาของคนหนึ่งคน = ราคาเสื้อ (ถ้าสั่ง) + ราคากางเกง (ถ้าสั่ง) ถ้ายังไม่ได้ใส่ราคาแยก ใช้ราคาต่อชุดเดิม
 function priceOf(s, o){
   const info = (o || cur()).info;
@@ -625,7 +626,7 @@ function renderWarn(){
   const list = filled();
   const incomplete = list.filter(s => !isComplete(s)).length;
   $("warn").innerHTML = incomplete
-    ? `<div class="warn">มี ${incomplete} คนที่ยังกรอกไม่ครบ (ต้องมีชื่อ ไซส์เสื้อ และไซส์กางเกง)</div>`
+    ? `<div class="warn">มี ${incomplete} คนที่ยังกรอกไม่ครบ (ต้องมีชื่อ และไซส์เสื้อหรือไซส์กางเกงอย่างน้อยหนึ่งอย่าง)</div>`
     : "";
 }
 
